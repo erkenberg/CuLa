@@ -30,6 +30,10 @@ public class StartTrainingFragment extends Fragment {
      */
     private static final String SAVED_INSTANCE_STATE_SELECTED_LESSON_KEY = "selectedLesson";
 
+    // Positions in R.array.knowledgeLevel_range.
+    private static final int RANGE_AT_LEAST = 0;
+    private static final int RANGE_AT_MOST = 2;
+
     /**
      * The data binding for the layout.
      */
@@ -109,9 +113,13 @@ public class StartTrainingFragment extends Fragment {
      * Start the training fragment and pass the elements that should be trained to it.
      */
     private void startTraining() {
+        int category = mBinding.spStartTrainingKnowledgeLevel.getSelectedIndex();
+        int range = mBinding.spStartTrainingKnowledgeLevelRange.getSelectedIndex();
+        double minLevel = range == RANGE_AT_MOST ? 0 : category;
+        // The DAO includes both bounds. Only the last category includes its upper limit.
+        double maxLevel = range == RANGE_AT_LEAST || category == 4 ? 5 : Math.nextDown(category + 1.0);
         LiveData<TrainingData> data = mViewModel.getTrainingData(getSelectedNumWords(),
-                getSelectedMinKnowledgeLevel(), getSelectedMaxKnowledgeLevel(),
-                getSelectedLessonId(), getSelectedReverseTraining());
+                minLevel, maxLevel, getSelectedLessonId(), getSelectedReverseTraining());
         data.observe(getViewLifecycleOwner(), new Observer<>() {
             @Override
             public void onChanged(TrainingData trainingData) {
@@ -128,27 +136,6 @@ public class StartTrainingFragment extends Fragment {
             }
         });
         //TODO: save selected options to sharedParameters for next session
-    }
-
-    /**
-     * Calculate the minimum KnowledgeLevel based on the selected spinner.
-     *
-     * @return The minimum KnowledgeLevel to check
-     */
-    private double getSelectedMinKnowledgeLevel() {
-        int selectedLevel = mBinding.spStartTrainingKnowledgeLevel.getSelectedIndex() + 1;
-        return mBinding.spStartTrainingKnowledgeLevelRange.getSelectedIndex() == 2 || selectedLevel == 1 ? 0 : selectedLevel - 0.5;
-
-    }
-
-    /**
-     * Calculate the Maximum KnowledgeLevel based on the selected spinner.
-     *
-     * @return The maximum KnowledgeLevel to check
-     */
-    private double getSelectedMaxKnowledgeLevel() {
-        int selectedLevel = mBinding.spStartTrainingKnowledgeLevel.getSelectedIndex() + 1;
-        return mBinding.spStartTrainingKnowledgeLevelRange.getSelectedIndex() == 0 || selectedLevel == 5 ? 5 : selectedLevel + 0.5;
     }
 
     /**

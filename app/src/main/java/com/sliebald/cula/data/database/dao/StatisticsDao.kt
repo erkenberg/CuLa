@@ -27,7 +27,7 @@ interface StatisticsDao {
 
     /**
      * Groups all entries in the library table of the database by knowledgeLevel and counts how
-     * many entries are in each category (0-0.99999, 1-1.999999,...,4-5)
+     * many entries are in each category (`[0, 1)`, `[1, 2)`, `[2, 3)`, `[3, 4)`, `[4, 5]`).
      *
      * @return The result as [List] of [StatisticsLibraryWordCount], [List]
      * size depending on the amount of KnowledgeLevel ranges with words in it.
@@ -35,11 +35,11 @@ interface StatisticsDao {
     //TODO: find a way to avoid showing 'level' as invalid, it is just the defined name (AS level)
     @Query("SELECT " +
             "  CASE " +
-            "    WHEN knowledgeLevel BETWEEN 0 AND 0.999999 THEN '0'" +
-            "    WHEN knowledgeLevel BETWEEN 1 AND 1.999999 THEN '1'" +
-            "    WHEN knowledgeLevel BETWEEN 2 AND 2.999999 THEN '2'" +
-            "    WHEN knowledgeLevel BETWEEN 3 AND 3.999999 THEN '3'" +
-            "    WHEN knowledgeLevel BETWEEN 4 AND 5 THEN '4'" +
+            "    WHEN knowledgeLevel < 1 THEN '0'" +
+            "    WHEN knowledgeLevel < 2 THEN '1'" +
+            "    WHEN knowledgeLevel < 3 THEN '2'" +
+            "    WHEN knowledgeLevel < 4 THEN '3'" +
+            "    ELSE '4'" +
             "  END AS `level`," +
             "  count(1) AS `count` " +
             "FROM library " +
